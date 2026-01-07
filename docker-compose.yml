@@ -1,0 +1,141 @@
+# AI Trading Journal Dashboard - Docker Compose Configuration
+#
+# Usage:
+#   Development: docker-compose up -d
+#   Production:  docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Services:
+#   - backend:  FastAPI application (port 8000)
+#   - frontend: Vite React SPA (port 5173)
+#   - postgres: PostgreSQL database (port 5432)
+#   - redis:    Redis cache (optional, port 6379)
+
+services:
+    # PostgreSQL Database
+    postgres:
+        image: postgres:16-alpine
+        container_name: trading_journal_db
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER:-postgres}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+            POSTGRES_DB: ${POSTGRES_DB:-trading_journal}
+        ports:
+            - "${POSTGRES_PORT:-5432}:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+            - ./backend/scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-trading_journal}",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - trading_network
+
+    # Redis (optional - for rate limiting and caching in production)
+    redis:
+        image: redis:7-alpine
+        container_name: trading_journal_redis
+        restart: unless-stopped
+        ports:
+            - "${REDIS_PORT:-6379}:6379"
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - trading_network
+
+    # FastAPI Backend
+    backend:
+        build:
+            context: ./backend
+            dockerfile: Dockerfile
+            target: development
+        container_name: trading_journal_backend
+        restart: unless-stopped
+        environment:
+            - APP_NAME=AI Trading Journal
+            - APP_ENV=${APP_ENV:-development}
+            - DEBUG=${DEBUG:-true}
+            - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-trading_journal}
+            - JWT_SECRET_KEY=${JWT_SECRET_KEY:-your-super-secret-jwt-key-change-in-production}
+            - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-in-production}
+            - BACKEND_CORS_ORIGINS=["http://localhost:5173","http://localhost:3000","http://frontend:5173"]
+            - REDIS_URL=redis://redis:6379/0
+            - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+            - AI_SERVICE_ENABLED=${AI_SERVICE_ENABLED:-false}
+            - LOG_LEVEL=${LOG_LEVEL:-INFO}
+        ports:
+            - "${BACKEND_PORT:-8000}:8000"
+        volumes:
+            - ./backend:/app
+            - backend_cache:/root/.cache
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 40s
+        networks:
+            - trading_network
+        command: >
+            sh -c "
+              echo 'Waiting for database...' &&
+              sleep 5 &&
+              echo 'Running migrations...' &&
+              alembic upgrade head &&
+              echo 'Starting server...' &&
+              uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+            "
+
+    # Vite React Frontend
+    frontend:
+        build:
+            context: ./frontend
+            dockerfile: Dockerfile
+            target: development
+        container_name: trading_journal_frontend
+        restart: unless-stopped
+        environment:
+            - VITE_API_URL=http://localhost:${BACKEND_PORT:-8000}/api/v1
+            - VITE_APP_NAME=AI Trading Journal
+        ports:
+            - "${FRONTEND_PORT:-5173}:5173"
+        volumes:
+            - ./frontend:/app
+            - /app/node_modules
+            - frontend_cache:/root/.npm
+        depends_on:
+            - backend
+        networks:
+            - trading_network
+        command: npm run dev -- --host 0.0.0.0
+
+volumes:
+    postgres_data:
+        name: trading_journal_postgres_data
+    redis_data:
+        name: trading_journal_redis_data
+    backend_cache:
+        name: trading_journal_backend_cache
+    frontend_cache:
+        name: trading_journal_frontend_cache
+
+networks:
+    trading_network:
+        name: trading_journal_network
+        driver: bridge

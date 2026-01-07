@@ -1,0 +1,81 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+dist/
+build/
+.cache/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.pdb
+*.egg-info/
+.eggs/
+.env
+.venv
+env/
+venv/
+ENV/
+Pipfile.lock
+poetry.lock
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.dmypy.json
+.pyre/
+.pyright/
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+Desktop.ini
+$RECYCLE.BIN/
+
+# VSCode
+.vscode/
+.history/
+
+# Logs
+logs/
+*.log
+
+# Misc
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# Docker
+docker-compose.override.yml
+.docker/
+.dockerignore
+
+# Local env files
+.env.*
+.env
+
+# IDEs
+.idea/
+*.iml
+
+# Test output
+test-results/
+junit.xml
+
+# Alembic
+alembic/versions/__pycache__/

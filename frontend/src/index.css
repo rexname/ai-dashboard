@@ -1,0 +1,432 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme colors */
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+
+    --radius: 0.5rem;
+
+    /* Trading-specific colors - Light */
+    --profit: 142.1 76.2% 36.3%;
+    --profit-foreground: 355.7 100% 97.3%;
+    --loss: 0 84.2% 60.2%;
+    --loss-foreground: 210 40% 98%;
+    --neutral: 47.9 95.8% 53.1%;
+    --neutral-foreground: 26 83.3% 14.1%;
+
+    /* Chart colors */
+    --chart-1: 221.2 83.2% 53.3%;
+    --chart-2: 142.1 76.2% 36.3%;
+    --chart-3: 0 84.2% 60.2%;
+    --chart-4: 47.9 95.8% 53.1%;
+    --chart-5: 262.1 83.3% 57.8%;
+  }
+
+  .dark {
+    /* Dark theme colors - Modern dashboard aesthetic */
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 6%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 6%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+
+    /* Trading-specific colors - Dark */
+    --profit: 142.1 70.6% 45.3%;
+    --profit-foreground: 144.9 80.4% 10%;
+    --loss: 0 72.2% 50.6%;
+    --loss-foreground: 0 85.7% 97.3%;
+    --neutral: 47.9 95.8% 53.1%;
+    --neutral-foreground: 26 83.3% 14.1%;
+
+    /* Chart colors - Dark optimized */
+    --chart-1: 217.2 91.2% 59.8%;
+    --chart-2: 142.1 70.6% 45.3%;
+    --chart-3: 0 72.2% 50.6%;
+    --chart-4: 47.9 95.8% 53.1%;
+    --chart-5: 262.1 83.3% 57.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+
+  /* Firefox scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/30 text-foreground;
+  }
+}
+
+@layer components {
+  /* Card component variants */
+  .card-hover {
+    @apply transition-all duration-200 hover:shadow-lg hover:border-primary/30;
+  }
+
+  /* Glass morphism effect */
+  .glass {
+    @apply bg-background/80 backdrop-blur-xl border border-border/50;
+  }
+
+  /* Gradient backgrounds */
+  .gradient-primary {
+    @apply bg-gradient-to-r from-primary to-primary/70;
+  }
+
+  .gradient-profit {
+    @apply bg-gradient-to-r from-profit to-profit/70;
+  }
+
+  .gradient-loss {
+    @apply bg-gradient-to-r from-loss to-loss/70;
+  }
+
+  /* Trading-specific status badges */
+  .badge-win {
+    @apply bg-profit/20 text-profit border border-profit/30;
+  }
+
+  .badge-loss {
+    @apply bg-loss/20 text-loss border border-loss/30;
+  }
+
+  .badge-breakeven {
+    @apply bg-neutral/20 text-neutral border border-neutral/30;
+  }
+
+  .badge-open {
+    @apply bg-primary/20 text-primary border border-primary/30;
+  }
+
+  /* PnL text colors */
+  .pnl-positive {
+    @apply text-profit font-semibold;
+  }
+
+  .pnl-negative {
+    @apply text-loss font-semibold;
+  }
+
+  .pnl-neutral {
+    @apply text-neutral font-semibold;
+  }
+
+  /* Number styling - monospace for financial data */
+  .number {
+    @apply font-mono tabular-nums;
+  }
+
+  /* Loading skeleton shimmer */
+  .skeleton {
+    @apply animate-pulse bg-muted rounded;
+  }
+
+  .skeleton-shimmer {
+    @apply relative overflow-hidden bg-muted;
+  }
+
+  .skeleton-shimmer::after {
+    @apply absolute inset-0 -translate-x-full;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--muted-foreground) / 0.1),
+      transparent
+    );
+    animation: shimmer 2s infinite;
+    content: "";
+  }
+
+  /* Focus ring styles */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Dashboard grid layout */
+  .dashboard-grid {
+    @apply grid gap-4 md:gap-6;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  /* Stat card styling */
+  .stat-card {
+    @apply rounded-xl border bg-card p-4 md:p-6 shadow-sm card-hover;
+  }
+
+  .stat-value {
+    @apply text-2xl md:text-3xl font-bold number;
+  }
+
+  .stat-label {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .stat-change {
+    @apply text-xs font-medium flex items-center gap-1;
+  }
+
+  /* Chart container */
+  .chart-container {
+    @apply w-full h-[300px] md:h-[400px];
+  }
+
+  /* Data table styling */
+  .data-table {
+    @apply w-full text-sm;
+  }
+
+  .data-table th {
+    @apply h-10 px-4 text-left align-middle font-medium text-muted-foreground;
+  }
+
+  .data-table td {
+    @apply p-4 align-middle;
+  }
+
+  .data-table tr {
+    @apply border-b border-border/50 transition-colors hover:bg-muted/50;
+  }
+
+  /* Form input styling */
+  .input-group {
+    @apply space-y-2;
+  }
+
+  .input-label {
+    @apply text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70;
+  }
+
+  .input-error {
+    @apply text-sm text-destructive mt-1;
+  }
+
+  /* Sidebar styling */
+  .sidebar {
+    @apply fixed left-0 top-0 z-40 h-screen w-64 border-r bg-card transition-transform;
+  }
+
+  .sidebar-item {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-foreground hover:bg-muted;
+  }
+
+  .sidebar-item-active {
+    @apply bg-primary/10 text-primary font-medium;
+  }
+
+  /* Calendar day styling */
+  .calendar-day {
+    @apply p-1 text-center relative transition-colors hover:bg-muted rounded-md cursor-pointer min-h-[80px];
+  }
+
+  .calendar-day-profit {
+    @apply bg-profit/10 hover:bg-profit/20;
+  }
+
+  .calendar-day-loss {
+    @apply bg-loss/10 hover:bg-loss/20;
+  }
+
+  .calendar-day-breakeven {
+    @apply bg-neutral/10 hover:bg-neutral/20;
+  }
+
+  /* Trade direction badges */
+  .direction-long {
+    @apply text-profit bg-profit/10 border-profit/30;
+  }
+
+  .direction-short {
+    @apply text-loss bg-loss/10 border-loss/30;
+  }
+}
+
+@layer utilities {
+  /* Text gradient */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/70;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Truncate text with ellipsis */
+  .truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .truncate-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Animation utilities */
+  .animate-in {
+    animation: animate-in 0.2s ease-out;
+  }
+
+  .animate-out {
+    animation: animate-out 0.2s ease-out;
+  }
+
+  @keyframes animate-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes animate-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* Backdrop blur variants */
+  .backdrop-blur-xs {
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* Recharts customization */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: hsl(var(--border));
+  stroke-opacity: 0.5;
+}
+
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+.recharts-default-tooltip {
+  @apply !bg-popover !border-border !rounded-lg !shadow-lg;
+}
+
+.recharts-tooltip-label {
+  @apply !text-foreground !font-medium;
+}
+
+.recharts-tooltip-item {
+  @apply !text-muted-foreground;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    @apply bg-white text-black;
+  }
+
+  .card {
+    @apply border shadow-none;
+  }
+}
