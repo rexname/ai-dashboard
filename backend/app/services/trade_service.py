@@ -461,6 +461,18 @@ class TradeService:
         """
         return await self.trade_repo.get_unique_strategies(user_id)
 
+    async def get_unique_timeframes(self, user_id: int) -> list[str]:
+        """
+        Get unique timeframes used by user.
+
+        Args:
+            user_id: The user's ID.
+
+        Returns:
+            List of unique timeframe strings.
+        """
+        return await self.trade_repo.get_unique_timeframes(user_id)
+
     async def get_unique_setup_types(self, user_id: int) -> list[str]:
         """
         Get unique setup types used by user.

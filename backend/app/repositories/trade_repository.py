@@ -691,6 +691,31 @@ class TradeRepository(BaseRepository[Trade, TradeCreate, TradeUpdate]):
         result = await self.session.execute(query)
         return [row[0] for row in result if row[0]]
 
+    async def get_unique_timeframes(self, user_id: int) -> list[str]:
+        """
+        Get list of unique timeframes used by user.
+
+        Args:
+            user_id: The user ID.
+
+        Returns:
+            List of unique timeframe strings.
+        """
+        query = (
+            select(Trade.timeframe)
+            .where(
+                and_(
+                    Trade.user_id == user_id,
+                    Trade.timeframe.isnot(None),
+                    Trade.is_deleted == False,
+                )
+            )
+            .distinct()
+            .order_by(Trade.timeframe)
+        )
+        result = await self.session.execute(query)
+        return [row[0] for row in result if row[0]]
+
     async def get_unique_setup_types(self, user_id: int) -> list[str]:
         """
         Get list of unique setup types used by user.

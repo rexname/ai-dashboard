@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -53,10 +53,34 @@ export function TradesPage() {
     emotion_tag: "",
     screenshot_url: "",
   });
+
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
   const [formLoading, setFormLoading] = useState(false);
   const [formSuccess, setFormSuccess] = useState("");
   const [formError, setFormError] = useState("");
+
+  // Suggestions for autocomplete fields
+  const [strategySuggestions, setStrategySuggestions] = useState<string[]>([]);
+  const [showStrategyDropdown, setShowStrategyDropdown] = useState(false);
+  const strategyInputRef = useRef<HTMLInputElement>(null);
+
+  const [setupTypeSuggestions, setSetupTypeSuggestions] = useState<string[]>(
+    [],
+  );
+  const [showSetupTypeDropdown, setShowSetupTypeDropdown] = useState(false);
+  const setupTypeInputRef = useRef<HTMLInputElement>(null);
+
+  const [emotionTagSuggestions, setEmotionTagSuggestions] = useState<string[]>(
+    [],
+  );
+  const [showEmotionTagDropdown, setShowEmotionTagDropdown] = useState(false);
+  const emotionTagInputRef = useRef<HTMLInputElement>(null);
+
+  const [timeframeSuggestions, setTimeframeSuggestions] = useState<string[]>(
+    [],
+  );
+  const [showTimeframeDropdown, setShowTimeframeDropdown] = useState(false);
+  const timeframeInputRef = useRef<HTMLInputElement>(null);
 
   // Build query params
   const queryParams = new URLSearchParams({
@@ -95,6 +119,35 @@ export function TradesPage() {
   const getStatusBadge = (status: TradeStatus) => {
     return status === "OPEN" ? "badge-open" : "bg-muted text-muted-foreground";
   };
+
+  useEffect(() => {
+    if (showAddModal) {
+      api
+        .get<string[]>("/trades/strategies")
+        .then((data) => {
+          setStrategySuggestions(Array.isArray(data) ? data : []);
+        })
+        .catch(() => setStrategySuggestions([]));
+      api
+        .get<string[]>("/trades/setup-types")
+        .then((data) => {
+          setSetupTypeSuggestions(Array.isArray(data) ? data : []);
+        })
+        .catch(() => setSetupTypeSuggestions([]));
+      api
+        .get<string[]>("/trades/emotion-tags")
+        .then((data) => {
+          setEmotionTagSuggestions(Array.isArray(data) ? data : []);
+        })
+        .catch(() => setEmotionTagSuggestions([]));
+      api
+        .get<string[]>("/trades/timeframes")
+        .then((data) => {
+          setTimeframeSuggestions(Array.isArray(data) ? data : []);
+        })
+        .catch(() => setTimeframeSuggestions([]));
+    }
+  }, [showAddModal]);
 
   return (
     <div className="space-y-6">
@@ -384,6 +437,9 @@ export function TradesPage() {
                   });
                   setFormSuccess("Trade added successfully");
                   setShowAddModal(false);
+                  setShowStrategyDropdown(false);
+                  setShowSetupTypeDropdown(false);
+                  setShowEmotionTagDropdown(false);
                   setForm({
                     symbol: "",
                     market: "",
@@ -424,7 +480,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, symbol: e.target.value.toUpperCase() })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   />
                   {formErrors.symbol && (
                     <div className="text-xs text-destructive">
@@ -441,7 +497,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, market: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   >
                     <option value="">Select Market</option>
                     <option value="CRYPTO">CRYPTO</option>
@@ -464,7 +520,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, direction: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   >
                     <option value="">Select Direction</option>
                     <option value="LONG">LONG</option>
@@ -488,7 +544,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, entry_price: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground hide-number-spin"
                   />
                   {formErrors.entry_price && (
                     <div className="text-xs text-destructive">
@@ -506,7 +562,7 @@ export function TradesPage() {
                     min={0}
                     step="any"
                     onChange={(e) => setForm({ ...form, size: e.target.value })}
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground hide-number-spin"
                   />
                   {formErrors.size && (
                     <div className="text-xs text-destructive">
@@ -526,7 +582,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, leverage: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground hide-number-spin"
                     placeholder="1"
                   />
                 </div>
@@ -538,7 +594,7 @@ export function TradesPage() {
                     min={0}
                     step="any"
                     onChange={(e) => setForm({ ...form, fees: e.target.value })}
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground hide-number-spin"
                     placeholder="0"
                   />
                 </div>
@@ -554,7 +610,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, stop_loss: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground hide-number-spin"
                   />
                 </div>
                 <div>
@@ -569,79 +625,292 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, take_profit: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground hide-number-spin"
                   />
                 </div>
-                <div>
+                <div className="relative">
                   <label className="block text-sm font-medium mb-1">
                     Strategy Tag
                   </label>
                   <input
+                    ref={strategyInputRef}
                     type="text"
                     value={form.strategy_tag}
                     maxLength={50}
-                    onChange={(e) =>
-                      setForm({ ...form, strategy_tag: e.target.value })
+                    autoComplete="off"
+                    onFocus={() => {
+                      if (strategySuggestions.length > 0)
+                        setShowStrategyDropdown(true);
+                    }}
+                    onBlur={() =>
+                      setTimeout(() => setShowStrategyDropdown(false), 120)
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    onChange={(e) => {
+                      setForm({ ...form, strategy_tag: e.target.value });
+                      if (strategySuggestions.length > 0)
+                        setShowStrategyDropdown(true);
+                    }}
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   />
+                  {showStrategyDropdown && strategySuggestions.length > 0 && (
+                    <div className="absolute z-10 mt-1 w-full rounded-lg border border-input bg-card text-foreground shadow-lg max-h-40 overflow-auto">
+                      {strategySuggestions
+                        .filter(
+                          (s) =>
+                            s &&
+                            (!form.strategy_tag ||
+                              s
+                                .toLowerCase()
+                                .includes(form.strategy_tag.toLowerCase())) &&
+                            s !== form.strategy_tag,
+                        )
+                        .map((s) => (
+                          <div
+                            key={s}
+                            className="px-3 py-2 cursor-pointer hover:bg-muted text-sm text-foreground"
+                            onMouseDown={() => {
+                              setForm({ ...form, strategy_tag: s });
+                              setShowStrategyDropdown(false);
+                              setTimeout(() => {
+                                strategyInputRef.current?.blur();
+                              }, 0);
+                            }}
+                          >
+                            {s}
+                          </div>
+                        ))}
+                      {strategySuggestions.filter(
+                        (s) =>
+                          s &&
+                          (!form.strategy_tag ||
+                            s
+                              .toLowerCase()
+                              .includes(form.strategy_tag.toLowerCase())) &&
+                          s !== form.strategy_tag,
+                      ).length === 0 && (
+                        <div className="px-3 py-2 text-muted-foreground text-sm bg-card">
+                          No suggestions
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {formErrors.strategy_tag && (
                     <div className="text-xs text-destructive">
                       {formErrors.strategy_tag}
                     </div>
                   )}
                 </div>
-                <div>
+                <div className="relative">
                   <label className="block text-sm font-medium mb-1">
                     Setup Type
                   </label>
                   <input
+                    ref={setupTypeInputRef}
                     type="text"
                     value={form.setup_type}
                     maxLength={50}
-                    onChange={(e) =>
-                      setForm({ ...form, setup_type: e.target.value })
+                    autoComplete="off"
+                    onFocus={() => {
+                      if (setupTypeSuggestions.length > 0)
+                        setShowSetupTypeDropdown(true);
+                    }}
+                    onBlur={() =>
+                      setTimeout(() => setShowSetupTypeDropdown(false), 120)
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    onChange={(e) => {
+                      setForm({ ...form, setup_type: e.target.value });
+                      if (setupTypeSuggestions.length > 0)
+                        setShowSetupTypeDropdown(true);
+                    }}
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   />
+                  {showSetupTypeDropdown && setupTypeSuggestions.length > 0 && (
+                    <div className="absolute z-10 mt-1 w-full rounded-lg border border-input bg-card text-foreground shadow-lg max-h-40 overflow-auto">
+                      {setupTypeSuggestions
+                        .filter(
+                          (s) =>
+                            s &&
+                            (!form.setup_type ||
+                              s
+                                .toLowerCase()
+                                .includes(form.setup_type.toLowerCase())) &&
+                            s !== form.setup_type,
+                        )
+                        .map((s) => (
+                          <div
+                            key={s}
+                            className="px-3 py-2 cursor-pointer hover:bg-muted text-sm text-foreground"
+                            onMouseDown={() => {
+                              setForm({ ...form, setup_type: s });
+                              setShowSetupTypeDropdown(false);
+                              setTimeout(() => {
+                                setupTypeInputRef.current?.blur();
+                              }, 0);
+                            }}
+                          >
+                            {s}
+                          </div>
+                        ))}
+                      {setupTypeSuggestions.filter(
+                        (s) =>
+                          s &&
+                          (!form.setup_type ||
+                            s
+                              .toLowerCase()
+                              .includes(form.setup_type.toLowerCase())) &&
+                          s !== form.setup_type,
+                      ).length === 0 && (
+                        <div className="px-3 py-2 text-muted-foreground text-sm bg-card">
+                          No suggestions
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {formErrors.setup_type && (
                     <div className="text-xs text-destructive">
                       {formErrors.setup_type}
                     </div>
                   )}
                 </div>
-                <div>
+                <div className="relative">
                   <label className="block text-sm font-medium mb-1">
                     Timeframe
                   </label>
                   <input
+                    ref={timeframeInputRef}
                     type="text"
                     value={form.timeframe}
                     maxLength={20}
-                    onChange={(e) =>
-                      setForm({ ...form, timeframe: e.target.value })
+                    autoComplete="off"
+                    onFocus={() => {
+                      if (timeframeSuggestions.length > 0)
+                        setShowTimeframeDropdown(true);
+                    }}
+                    onBlur={() =>
+                      setTimeout(() => setShowTimeframeDropdown(false), 120)
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    onChange={(e) => {
+                      setForm({ ...form, timeframe: e.target.value });
+                      if (timeframeSuggestions.length > 0)
+                        setShowTimeframeDropdown(true);
+                    }}
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   />
+                  {showTimeframeDropdown && timeframeSuggestions.length > 0 && (
+                    <div className="absolute z-10 mt-1 w-full rounded-lg border border-input bg-card text-foreground shadow-lg max-h-40 overflow-auto">
+                      {timeframeSuggestions
+                        .filter(
+                          (s) =>
+                            s &&
+                            (!form.timeframe ||
+                              s
+                                .toLowerCase()
+                                .includes(form.timeframe.toLowerCase())) &&
+                            s !== form.timeframe,
+                        )
+                        .map((s) => (
+                          <div
+                            key={s}
+                            className="px-3 py-2 cursor-pointer hover:bg-muted text-sm text-foreground"
+                            onMouseDown={() => {
+                              setForm({ ...form, timeframe: s });
+                              setShowTimeframeDropdown(false);
+                              setTimeout(() => {
+                                timeframeInputRef.current?.blur();
+                              }, 0);
+                            }}
+                          >
+                            {s}
+                          </div>
+                        ))}
+                      {timeframeSuggestions.filter(
+                        (s) =>
+                          s &&
+                          (!form.timeframe ||
+                            s
+                              .toLowerCase()
+                              .includes(form.timeframe.toLowerCase())) &&
+                          s !== form.timeframe,
+                      ).length === 0 && (
+                        <div className="px-3 py-2 text-muted-foreground text-sm bg-card">
+                          No suggestions
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {formErrors.timeframe && (
                     <div className="text-xs text-destructive">
                       {formErrors.timeframe}
                     </div>
                   )}
                 </div>
-                <div>
+                <div className="relative">
                   <label className="block text-sm font-medium mb-1">
                     Emotion Tag
                   </label>
                   <input
+                    ref={emotionTagInputRef}
                     type="text"
                     value={form.emotion_tag}
                     maxLength={50}
-                    onChange={(e) =>
-                      setForm({ ...form, emotion_tag: e.target.value })
+                    autoComplete="off"
+                    onFocus={() => {
+                      if (emotionTagSuggestions.length > 0)
+                        setShowEmotionTagDropdown(true);
+                    }}
+                    onBlur={() =>
+                      setTimeout(() => setShowEmotionTagDropdown(false), 120)
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    onChange={(e) => {
+                      setForm({ ...form, emotion_tag: e.target.value });
+                      if (emotionTagSuggestions.length > 0)
+                        setShowEmotionTagDropdown(true);
+                    }}
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   />
+                  {showEmotionTagDropdown &&
+                    emotionTagSuggestions.length > 0 && (
+                      <div className="absolute z-10 mt-1 w-full rounded-lg border border-input bg-card text-foreground shadow-lg max-h-40 overflow-auto">
+                        {emotionTagSuggestions
+                          .filter(
+                            (s) =>
+                              s &&
+                              (!form.emotion_tag ||
+                                s
+                                  .toLowerCase()
+                                  .includes(form.emotion_tag.toLowerCase())) &&
+                              s !== form.emotion_tag,
+                          )
+                          .map((s) => (
+                            <div
+                              key={s}
+                              className="px-3 py-2 cursor-pointer hover:bg-muted text-sm text-foreground"
+                              onMouseDown={() => {
+                                setForm({ ...form, emotion_tag: s });
+                                setShowEmotionTagDropdown(false);
+                                setTimeout(() => {
+                                  emotionTagInputRef.current?.blur();
+                                }, 0);
+                              }}
+                            >
+                              {s}
+                            </div>
+                          ))}
+                        {emotionTagSuggestions.filter(
+                          (s) =>
+                            s &&
+                            (!form.emotion_tag ||
+                              s
+                                .toLowerCase()
+                                .includes(form.emotion_tag.toLowerCase())) &&
+                            s !== form.emotion_tag,
+                        ).length === 0 && (
+                          <div className="px-3 py-2 text-muted-foreground text-sm bg-card">
+                            No suggestions
+                          </div>
+                        )}
+                      </div>
+                    )}
                   {formErrors.emotion_tag && (
                     <div className="text-xs text-destructive">
                       {formErrors.emotion_tag}
@@ -659,7 +928,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, screenshot_url: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                   />
                   {formErrors.screenshot_url && (
                     <div className="text-xs text-destructive">
@@ -676,7 +945,7 @@ export function TradesPage() {
                     onChange={(e) =>
                       setForm({ ...form, notes: e.target.value })
                     }
-                    className="w-full rounded-lg border border-input px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-card text-foreground"
                     rows={2}
                   />
                 </div>
@@ -689,9 +958,13 @@ export function TradesPage() {
                   type="button"
                   onClick={() => {
                     setShowAddModal(false);
+                    setShowStrategyDropdown(false);
+                    setShowSetupTypeDropdown(false);
+                    setShowEmotionTagDropdown(false);
                     setFormErrors({});
                     setFormError("");
                     setFormSuccess("");
+                    setShowTimeframeDropdown(false);
                   }}
                   className="px-4 py-2 text-sm rounded-lg border border-input hover:bg-muted"
                   disabled={formLoading}

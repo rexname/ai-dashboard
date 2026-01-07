@@ -244,6 +244,25 @@ async def list_emotion_tags(
 
 
 @router.get(
+    "/timeframes",
+    response_model=list[str],
+    summary="List timeframes",
+    description="Get list of unique timeframes used by the user.",
+)
+async def list_timeframes(
+    current_user: ActiveUser,
+    trade_service: TradeServiceDep,
+) -> list[str]:
+    """
+    Get unique timeframes.
+
+    Returns a list of all unique timeframes the user has used.
+    Useful for filter dropdowns.
+    """
+    return await trade_service.get_unique_timeframes(current_user.id)
+
+
+@router.get(
     "/{trade_id}",
     response_model=TradeResponse,
     summary="Get trade",
