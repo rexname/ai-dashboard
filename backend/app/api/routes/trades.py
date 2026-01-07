@@ -206,6 +206,44 @@ async def list_strategies(
 
 
 @router.get(
+    "/setup-types",
+    response_model=list[str],
+    summary="List setup types",
+    description="Get list of unique setup types used by the user.",
+)
+async def list_setup_types(
+    current_user: ActiveUser,
+    trade_service: TradeServiceDep,
+) -> list[str]:
+    """
+    Get unique setup types.
+
+    Returns a list of all unique setup types the user has used.
+    Useful for filter dropdowns.
+    """
+    return await trade_service.get_unique_setup_types(current_user.id)
+
+
+@router.get(
+    "/emotion-tags",
+    response_model=list[str],
+    summary="List emotion tags",
+    description="Get list of unique emotion tags used by the user.",
+)
+async def list_emotion_tags(
+    current_user: ActiveUser,
+    trade_service: TradeServiceDep,
+) -> list[str]:
+    """
+    Get unique emotion tags.
+
+    Returns a list of all unique emotion tags the user has used.
+    Useful for filter dropdowns.
+    """
+    return await trade_service.get_unique_emotion_tags(current_user.id)
+
+
+@router.get(
     "/{trade_id}",
     response_model=TradeResponse,
     summary="Get trade",

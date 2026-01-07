@@ -690,3 +690,53 @@ class TradeRepository(BaseRepository[Trade, TradeCreate, TradeUpdate]):
         )
         result = await self.session.execute(query)
         return [row[0] for row in result if row[0]]
+
+    async def get_unique_setup_types(self, user_id: int) -> list[str]:
+        """
+        Get list of unique setup types used by user.
+
+        Args:
+            user_id: The user ID.
+
+        Returns:
+            List of unique setup type strings.
+        """
+        query = (
+            select(Trade.setup_type)
+            .where(
+                and_(
+                    Trade.user_id == user_id,
+                    Trade.setup_type.isnot(None),
+                    Trade.is_deleted == False,
+                )
+            )
+            .distinct()
+            .order_by(Trade.setup_type)
+        )
+        result = await self.session.execute(query)
+        return [row[0] for row in result if row[0]]
+
+    async def get_unique_emotion_tags(self, user_id: int) -> list[str]:
+        """
+        Get list of unique emotion tags used by user.
+
+        Args:
+            user_id: The user ID.
+
+        Returns:
+            List of unique emotion tag strings.
+        """
+        query = (
+            select(Trade.emotion_tag)
+            .where(
+                and_(
+                    Trade.user_id == user_id,
+                    Trade.emotion_tag.isnot(None),
+                    Trade.is_deleted == False,
+                )
+            )
+            .distinct()
+            .order_by(Trade.emotion_tag)
+        )
+        result = await self.session.execute(query)
+        return [row[0] for row in result if row[0]]

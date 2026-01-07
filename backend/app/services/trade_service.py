@@ -461,6 +461,30 @@ class TradeService:
         """
         return await self.trade_repo.get_unique_strategies(user_id)
 
+    async def get_unique_setup_types(self, user_id: int) -> list[str]:
+        """
+        Get unique setup types used by user.
+
+        Args:
+            user_id: The user's ID.
+
+        Returns:
+            List of unique setup type strings.
+        """
+        return await self.trade_repo.get_unique_setup_types(user_id)
+
+    async def get_unique_emotion_tags(self, user_id: int) -> list[str]:
+        """
+        Get unique emotion tags used by user.
+
+        Args:
+            user_id: The user's ID.
+
+        Returns:
+            List of unique emotion tag strings.
+        """
+        return await self.trade_repo.get_unique_emotion_tags(user_id)
+
     async def update_ai_insight(
         self,
         trade_id: int,
