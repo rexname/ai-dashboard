@@ -8,7 +8,7 @@ including computed fields for PnL calculation.
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -80,7 +80,7 @@ class Trade(Base):
         nullable=False,
         default=func.now(),
     )
-    date_close: Mapped[Optional[datetime]] = mapped_column(
+    date_close: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
     )
@@ -110,7 +110,7 @@ class Trade(Base):
         Numeric(20, 8),
         nullable=False,
     )
-    exit_price: Mapped[Optional[Decimal]] = mapped_column(
+    exit_price: Mapped[Decimal | None] = mapped_column(
         Numeric(20, 8),
         nullable=True,
     )
@@ -118,18 +118,18 @@ class Trade(Base):
         Numeric(20, 8),
         nullable=False,
     )
-    leverage: Mapped[Optional[Decimal]] = mapped_column(
+    leverage: Mapped[Decimal | None] = mapped_column(
         Numeric(10, 2),
         nullable=True,
         default=Decimal("1.0"),
     )
 
     # PnL (computed when trade is closed)
-    pnl: Mapped[Optional[Decimal]] = mapped_column(
+    pnl: Mapped[Decimal | None] = mapped_column(
         Numeric(20, 8),
         nullable=True,
     )
-    pnl_percent: Mapped[Optional[Decimal]] = mapped_column(
+    pnl_percent: Mapped[Decimal | None] = mapped_column(
         Numeric(10, 4),
         nullable=True,
     )
@@ -142,52 +142,52 @@ class Trade(Base):
     )
 
     # Strategy and setup
-    strategy_tag: Mapped[Optional[str]] = mapped_column(
+    strategy_tag: Mapped[str | None] = mapped_column(
         String(50),
         nullable=True,
         index=True,
     )
-    setup_type: Mapped[Optional[str]] = mapped_column(
+    setup_type: Mapped[str | None] = mapped_column(
         String(50),
         nullable=True,
     )
-    timeframe: Mapped[Optional[str]] = mapped_column(
+    timeframe: Mapped[str | None] = mapped_column(
         String(20),
         nullable=True,
     )
 
     # Notes and documentation
-    notes: Mapped[Optional[str]] = mapped_column(
+    notes: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
     )
-    screenshot_url: Mapped[Optional[str]] = mapped_column(
+    screenshot_url: Mapped[str | None] = mapped_column(
         String(500),
         nullable=True,
     )
 
     # AI insights
-    ai_insight: Mapped[Optional[str]] = mapped_column(
+    ai_insight: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
     )
 
     # Psychology tracking
-    emotion_tag: Mapped[Optional[str]] = mapped_column(
+    emotion_tag: Mapped[str | None] = mapped_column(
         String(50),
         nullable=True,
     )
 
     # Risk management
-    risk_reward_ratio: Mapped[Optional[Decimal]] = mapped_column(
+    risk_reward_ratio: Mapped[Decimal | None] = mapped_column(
         Numeric(10, 2),
         nullable=True,
     )
-    stop_loss: Mapped[Optional[Decimal]] = mapped_column(
+    stop_loss: Mapped[Decimal | None] = mapped_column(
         Numeric(20, 8),
         nullable=True,
     )
-    take_profit: Mapped[Optional[Decimal]] = mapped_column(
+    take_profit: Mapped[Decimal | None] = mapped_column(
         Numeric(20, 8),
         nullable=True,
     )
@@ -220,7 +220,6 @@ class Trade(Base):
         Index("ix_trades_user_date", "user_id", "date_open"),
         Index("ix_trades_user_status", "user_id", "status"),
         Index("ix_trades_user_symbol_date", "user_id", "symbol", "date_open"),
-        Index("ix_trades_strategy_tag", "strategy_tag"),
     )
 
     def calculate_pnl(self) -> tuple[Decimal, Decimal] | None:

@@ -4,7 +4,6 @@ Tests for authentication endpoints.
 Tests cover user registration, login, token refresh, and user profile operations.
 """
 
-import pytest
 from httpx import AsyncClient
 
 from app.core.security import create_access_token, create_refresh_token
@@ -118,6 +117,21 @@ class TestLogin:
         assert "expires_in" in data
         assert data["user"]["email"] == test_user.email
         assert data["user"]["id"] == test_user.id
+
+    async def test_login_success_with_username(
+        self, client: AsyncClient, test_user: User
+    ) -> None:
+        """Test successful login accepts username."""
+        response = await client.post(
+            "/api/v1/auth/login",
+            json={
+                "username": test_user.username,
+                "password": "testpassword123",
+            },
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["user"]["username"] == test_user.username
 
     async def test_login_wrong_password(self, client: AsyncClient, test_user: User) -> None:
         """Test login with wrong password fails."""
@@ -258,7 +272,7 @@ class TestUpdateProfile:
         assert data["email"] == "newemail@example.com"
 
     async def test_update_profile_duplicate_email(
-        self, client: AsyncClient, db_session, test_user: User, auth_headers: dict[str, str]
+        self, client: AsyncClient, db_session, auth_headers: dict[str, str]
     ) -> None:
         """Test updating to existing email fails."""
         # Create another user

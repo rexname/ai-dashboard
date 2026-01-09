@@ -5,11 +5,9 @@ Provides async database session fixtures, test client, and
 helper functions for creating test data.
 """
 
-import asyncio
-from collections.abc import AsyncGenerator, Generator
+from collections.abc import AsyncGenerator
 from typing import Any
 
-import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -42,14 +40,6 @@ test_session_factory = async_sessionmaker(
 )
 
 
-@pytest.fixture(scope="session")
-def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
-    """Create event loop for async tests."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
-
-
 @pytest_asyncio.fixture(scope="function")
 async def db_session() -> AsyncGenerator[AsyncSession, None]:
     """
@@ -59,6 +49,7 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
     """
     # Create tables
     async with test_engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
 
     async with test_session_factory() as session:
@@ -124,12 +115,12 @@ async def auth_headers(test_user_token: str) -> dict[str, str]:
 @pytest_asyncio.fixture
 async def test_trade(db_session: AsyncSession, test_user: User) -> Trade:
     """Create a test trade in the database."""
-    from datetime import datetime, timezone
+    from datetime import datetime
     from decimal import Decimal
 
     trade = Trade(
         user_id=test_user.id,
-        date_open=datetime.now(timezone.utc),
+        date_open=datetime.now(datetime.UTC),
         status=TradeStatus.OPEN,
         symbol="BTCUSDT",
         market=MarketType.CRYPTO,
@@ -155,13 +146,13 @@ async def test_trade(db_session: AsyncSession, test_user: User) -> Trade:
 @pytest_asyncio.fixture
 async def closed_trade(db_session: AsyncSession, test_user: User) -> Trade:
     """Create a closed test trade in the database."""
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
     from decimal import Decimal
 
     trade = Trade(
         user_id=test_user.id,
-        date_open=datetime.now(timezone.utc) - timedelta(days=1),
-        date_close=datetime.now(timezone.utc),
+        date_open=datetime.now(datetime.UTC) - timedelta(days=1),
+        date_close=datetime.now(datetime.UTC),
         status=TradeStatus.CLOSED,
         symbol="ETHUSDT",
         market=MarketType.CRYPTO,
@@ -185,11 +176,11 @@ async def closed_trade(db_session: AsyncSession, test_user: User) -> Trade:
 @pytest_asyncio.fixture
 async def multiple_trades(db_session: AsyncSession, test_user: User) -> list[Trade]:
     """Create multiple test trades for analytics testing."""
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
     from decimal import Decimal
 
     trades = []
-    base_date = datetime.now(timezone.utc) - timedelta(days=30)
+    base_date = datetime.now(datetime.UTC) - timedelta(days=30)
 
     trade_data = [
         # Winners

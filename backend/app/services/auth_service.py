@@ -5,8 +5,6 @@ Handles user authentication, JWT token generation/validation,
 and password verification using async operations.
 """
 
-from datetime import datetime, timezone
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -128,19 +126,13 @@ class AuthService:
             AuthenticationError: If account is inactive.
         """
 
-                logger.info("Login attempt", login=data.login)
+        login_value = data.login.strip()
+        logger.info("Login attempt", login=login_value)
 
-                # Determine if login is email or username
-                if "@" in data.login:
-                    user = await self.user_repo.get_by_email(data.login)
-                else:
-                    user = await self.user_repo.get_by_username(data.login)
-
-
-                if user is None:
-
-                    logger.warning("Login failed - user not found", login=data.login)
-                    raise InvalidCredentialsError()
+        user = await self.user_repo.get_by_email_or_username(login_value, login_value)
+        if user is None:
+            logger.warning("Login failed - user not found", login=login_value)
+            raise InvalidCredentialsError()
 
 
         # Verify password

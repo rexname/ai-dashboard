@@ -5,11 +5,10 @@ Provides endpoints for user registration, login, token refresh,
 and user profile management.
 """
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import (
     ActiveUser,
-    AsyncSessionDep,
     AuthServiceDep,
     CurrentUser,
 )
@@ -174,7 +173,7 @@ async def logout(
     """
     logger.info("User logged out", user_id=current_user.id)
     return LogoutResponse(
-        message="Successfully logged out",
+        message="Logout successful",
         success=True,
     )
 

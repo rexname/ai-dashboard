@@ -6,7 +6,7 @@ Defines request/response models for login, registration, and token management.
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, EmailStr, Field
 
 
 class RegisterRequest(BaseModel):
@@ -49,7 +49,10 @@ class RegisterResponse(BaseModel):
 class LoginRequest(BaseModel):
     """Schema for login request."""
 
-    login: str = Field(description="User's email or username")
+    login: str = Field(
+        validation_alias=AliasChoices("login", "email", "username"),
+        description="User's email or username",
+    )
     password: str = Field(
         min_length=1,
         description="User's password",
