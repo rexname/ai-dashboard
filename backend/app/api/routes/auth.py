@@ -75,7 +75,7 @@ async def register(
     "/login",
     response_model=LoginResponse,
     summary="User login",
-    description="Authenticate user and return JWT tokens.",
+    description="Authenticate user using email or username and return JWT tokens.",
 )
 async def login(
     data: LoginRequest,
@@ -84,8 +84,10 @@ async def login(
     """
     Authenticate user and get access tokens.
 
-    - **email**: User's email address
+
+    - **login**: User's email or username
     - **password**: User's password
+
 
     Returns access token, refresh token, and user info.
     """

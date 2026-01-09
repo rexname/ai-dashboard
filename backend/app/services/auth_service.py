@@ -127,13 +127,21 @@ class AuthService:
             InvalidCredentialsError: If credentials are invalid.
             AuthenticationError: If account is inactive.
         """
-        logger.info("Login attempt", email=data.email)
 
-        # Get user by email
-        user = await self.user_repo.get_by_email(data.email)
-        if user is None:
-            logger.warning("Login failed - user not found", email=data.email)
-            raise InvalidCredentialsError()
+                logger.info("Login attempt", login=data.login)
+
+                # Determine if login is email or username
+                if "@" in data.login:
+                    user = await self.user_repo.get_by_email(data.login)
+                else:
+                    user = await self.user_repo.get_by_username(data.login)
+
+
+                if user is None:
+
+                    logger.warning("Login failed - user not found", login=data.login)
+                    raise InvalidCredentialsError()
+
 
         # Verify password
         if not verify_password(data.password, user.hashed_password):

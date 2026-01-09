@@ -49,7 +49,7 @@ class RegisterResponse(BaseModel):
 class LoginRequest(BaseModel):
     """Schema for login request."""
 
-    email: EmailStr = Field(description="User's email address")
+    login: str = Field(description="User's email or username")
     password: str = Field(
         min_length=1,
         description="User's password",
