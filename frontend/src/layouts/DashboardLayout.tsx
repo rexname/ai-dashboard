@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   LineChart,
   Calendar,
-  FolderOpen,
   Settings,
   LogOut,
   Menu,

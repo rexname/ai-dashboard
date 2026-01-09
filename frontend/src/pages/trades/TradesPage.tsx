@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Plus,
   Search,
-  Filter,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -19,13 +18,10 @@ import {
   formatCurrency,
   formatPercent,
   formatDateTime,
-  getResultBadgeClass,
 } from "@/lib/utils";
 import type {
   TradeListResponse,
-  Trade,
   TradeStatus,
-  MarketType,
   TradeDirection,
 } from "@/types";
 
@@ -56,7 +52,6 @@ export function TradesPage() {
 
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
   const [formLoading, setFormLoading] = useState(false);
-  const [formSuccess, setFormSuccess] = useState("");
   const [formError, setFormError] = useState("");
 
   // Suggestions for autocomplete fields
@@ -379,7 +374,6 @@ export function TradesPage() {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                setFormSuccess("");
                 setFormError("");
                 const errors: { [key: string]: string } = {};
                 // Validation
@@ -435,7 +429,6 @@ export function TradesPage() {
                     emotion_tag: form.emotion_tag || undefined,
                     screenshot_url: form.screenshot_url || undefined,
                   });
-                  setFormSuccess("Trade added successfully");
                   setShowAddModal(false);
                   setShowStrategyDropdown(false);
                   setShowSetupTypeDropdown(false);
@@ -458,9 +451,9 @@ export function TradesPage() {
                     screenshot_url: "",
                   });
                   tradesQuery.refetch();
-                } catch (err: any) {
+                } catch (err: unknown) {
                   setFormError(
-                    err?.response?.data?.detail || "Failed to add trade",
+                    (err as any)?.response?.data?.detail || "Failed to add trade",
                   );
                 } finally {
                   setFormLoading(false);
@@ -963,7 +956,6 @@ export function TradesPage() {
                     setShowEmotionTagDropdown(false);
                     setFormErrors({});
                     setFormError("");
-                    setFormSuccess("");
                     setShowTimeframeDropdown(false);
                   }}
                   className="px-4 py-2 text-sm rounded-lg border border-input hover:bg-muted"

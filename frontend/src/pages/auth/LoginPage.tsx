@@ -9,7 +9,7 @@ import { Loader2, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 // Validation schema
 const loginSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
+  login: z.string().min(1, "Email or username is required"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -30,14 +30,17 @@ export function LoginPage() {
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
+      login: "",
       password: "",
     },
   });
 
   const onSubmit = async (data: LoginFormData) => {
     try {
-      await login(data);
+      await login({
+        login: data.login,
+        password: data.password,
+      });
     } catch (error) {
       // Error is handled by the auth hook
     }
@@ -68,30 +71,30 @@ export function LoginPage() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-        {/* Email field */}
+        {/* Login field */}
         <div className="space-y-2">
-          <label htmlFor="email" className="text-sm font-medium">
-            Email
+          <label htmlFor="login" className="text-sm font-medium">
+            Email or Username
           </label>
           <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            placeholder="name@example.com"
+            id="login"
+            type="text"
+            autoComplete="username"
+            placeholder="name@example.com or username"
             disabled={isLoginLoading}
             className={cn(
               "flex h-11 w-full rounded-lg border bg-background px-4 py-2 text-sm transition-colors",
               "placeholder:text-muted-foreground",
               "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background",
               "disabled:cursor-not-allowed disabled:opacity-50",
-              errors.email
+              errors.login
                 ? "border-destructive focus:ring-destructive"
                 : "border-input",
             )}
-            {...register("email")}
+            {...register("login")}
           />
-          {errors.email && (
-            <p className="text-sm text-destructive">{errors.email.message}</p>
+          {errors.login && (
+            <p className="text-sm text-destructive">{errors.login.message}</p>
           )}
         </div>
 

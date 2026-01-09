@@ -13,7 +13,7 @@ import {
   Save,
 } from 'lucide-react';
 import { api, getErrorMessage } from '@/services/api';
-import { cn, formatCurrency, formatNumber } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import { toast } from '@/components/ui/toaster';
 import type { Trade, TradeQuickUpdate } from '@/types';
 

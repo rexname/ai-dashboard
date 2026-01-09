@@ -1,4 +1,4 @@
-import { Outlet, Link, Navigate } from 'react-router-dom';
+import { Outlet, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { TrendingUp, Loader2 } from 'lucide-react';
 

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { User, UserInfo } from "@/types";
+import type { UserInfo } from "@/types";
 
 interface AuthState {
   // State
@@ -33,7 +33,7 @@ const initialState = {
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       ...initialState,
 
       setAuth: ({ user, accessToken, refreshToken }) => {
@@ -84,7 +84,7 @@ export const useAuthStore = create<AuthState>()(
         refreshToken: state.refreshToken,
         isAuthenticated: state.isAuthenticated,
       }),
-      onRehydrateStorage: () => (state, error) => {
+      onRehydrateStorage: () => (state) => {
         // When storage is rehydrated, set loading to false
         // This runs after zustand attempts to restore from localStorage
         if (state) {
